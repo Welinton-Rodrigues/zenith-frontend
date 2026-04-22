@@ -1,25 +1,9 @@
 import { TrendingUp, TrendingDown, DollarSign, ShoppingCart, Tag, AlertTriangle } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line,
+  PieChart, Pie, Cell,
 } from "recharts";
-
-const salesData = [
-  { month: "Jan", vendas: 32400 },
-  { month: "Fev", vendas: 28900 },
-  { month: "Mar", vendas: 41200 },
-  { month: "Abr", vendas: 37800 },
-  { month: "Mai", vendas: 45100 },
-  { month: "Jun", vendas: 42300 },
-];
-
-const topProducts = [
-  { name: "Camiseta Básica", value: 320 },
-  { name: "Calça Jeans", value: 245 },
-  { name: "Vestido Floral", value: 189 },
-  { name: "Blusa Cropped", value: 156 },
-  { name: "Shorts Sarja", value: 134 },
-];
+import { useDashboardSummary, useVendasPorMes, useTopProdutos } from "@/hooks/useDashboard";
 
 const COLORS = [
   "hsl(217,91%,50%)",
@@ -29,14 +13,24 @@ const COLORS = [
   "hsl(340,75%,55%)",
 ];
 
-const stats = [
-  { title: "Faturamento Hoje", value: "R$ 4.230,00", change: "+12%", up: true, icon: DollarSign },
-  { title: "Vendas Hoje", value: "23", change: "+5%", up: true, icon: ShoppingCart },
-  { title: "Ticket Médio", value: "R$ 183,91", change: "-2%", up: false, icon: Tag },
-  { title: "Produtos em Falta", value: "7", change: "+3", up: false, icon: AlertTriangle },
-];
+const fmt = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export default function DashboardPage() {
+  const { data: summary } = useDashboardSummary();
+  const { data: vendasMes } = useVendasPorMes();
+  const { data: topProdutos } = useTopProdutos();
+
+  const stats = [
+    { title: "Faturamento Hoje", value: fmt(summary?.faturamentoHoje ?? 0), icon: DollarSign, up: true },
+    { title: "Vendas Hoje", value: String(summary?.vendasHoje ?? 0), icon: ShoppingCart, up: true },
+    { title: "Ticket Médio", value: fmt(summary?.ticketMedio ?? 0), icon: Tag, up: true },
+    { title: "Produtos em Falta", value: String(summary?.produtosEmFalta ?? 0), icon: AlertTriangle, up: false },
+  ];
+
+  const salesData = vendasMes ?? [];
+  const topData = topProdutos ?? [];
+
   return (
     <div className="space-y-6">
       <div>
@@ -59,10 +53,6 @@ export default function DashboardPage() {
               ) : (
                 <TrendingDown className="h-3.5 w-3.5 text-destructive" />
               )}
-              <span className={`text-xs font-medium ${stat.up ? "text-success" : "text-destructive"}`}>
-                {stat.change}
-              </span>
-              <span className="text-xs text-muted-foreground">vs ontem</span>
             </div>
           </div>
         ))}
@@ -88,25 +78,31 @@ export default function DashboardPage() {
 
         <div className="stat-card">
           <h3 className="text-sm font-semibold text-foreground mb-4">Mais Vendidos</h3>
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie data={topProducts} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={75} innerRadius={40}>
-                {topProducts.map((_, i) => (
-                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+          {topData.length > 0 ? (
+            <>
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie data={topData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={75} innerRadius={40}>
+                    {topData.map((_, i) => (
+                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="space-y-2 mt-2">
+                {topData.slice(0, 3).map((p, i) => (
+                  <div key={p.name} className="flex items-center gap-2 text-xs">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[i] }} />
+                    <span className="text-muted-foreground flex-1">{p.name}</span>
+                    <span className="font-medium text-foreground">{p.value}</span>
+                  </div>
                 ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="space-y-2 mt-2">
-            {topProducts.slice(0, 3).map((p, i) => (
-              <div key={p.name} className="flex items-center gap-2 text-xs">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[i] }} />
-                <span className="text-muted-foreground flex-1">{p.name}</span>
-                <span className="font-medium text-foreground">{p.value}</span>
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-8">Sem vendas registradas</p>
+          )}
         </div>
       </div>
     </div>
