@@ -16,6 +16,7 @@ import FiscalPage from "./pages/FiscalPage";
 import FornecedoresPage from "./pages/FornecedoresPage";
 import RelatoriosPage from "./pages/RelatoriosPage";
 import AnalisePreditivaPage from "./pages/AnalisePreditivaPage";
+import ConfiguracoesPage from "./pages/ConfiguracoesPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ function ProtectedRoutes() {
         <Route path="/fornecedores" element={<FornecedoresPage />} />
         <Route path="/relatorios" element={<RelatoriosPage />} />
         <Route path="/analise-preditiva" element={<AnalisePreditivaPage />} />
+        <Route path="/configuracoes" element={<ConfiguracoesPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppLayout>

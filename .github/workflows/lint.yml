@@ -1,0 +1,17 @@
+name: Lint Commits
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Valida mensagens de commit
+        uses: wagoid/commitlint-github-action@v5

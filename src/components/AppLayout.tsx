@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   LogOut,
+  Settings,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -29,6 +30,7 @@ const navItems = [
   { title: "Fornecedores", path: "/fornecedores", icon: Truck },
   { title: "Relatórios", path: "/relatorios", icon: BarChart3 },
   { title: "Análise Preditiva", path: "/analise-preditiva", icon: BrainCircuit },
+  { title: "Configurações", path: "/configuracoes", icon: Settings },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
